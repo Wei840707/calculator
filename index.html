@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>利潤與目標售價計算器</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      margin: 20px;
+      background-color: #fdfdfd;
+      color: #333;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #444;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      margin: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .btn-primary { background: #4CAF50; color: white; }
+    .btn-clear { background: #f44336; color: white; }
+    .btn-copy { background: #2196F3; color: white; }
+    .result {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    @media (max-width: 600px) {
+      body { margin: 10px; }
+      .container { padding: 15px; }
+      input, button { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>利潤與目標售價計算器</h1>
+
+  <!-- 第一區：利潤計算 -->
+  <div class="container">
+    <h2>利潤計算</h2>
+    <label>採購成本</label>
+    <input type="number" id="cost1" placeholder="輸入採購成本">
+
+    <label>大陸段運費</label>
+    <input type="number" id="cost2" placeholder="輸入大陸段運費">
+
+    <label>貨代費用</label>
+    <input type="number" id="cost3" placeholder="輸入貨代費用">
+
+    <label>其他費用</label>
+    <input type="number" id="cost4" placeholder="輸入其他費用">
+
+    <label>利潤百分比 (%)</label>
+    <input type="number" id="profitPercent" placeholder="輸入利潤百分比">
+
+    <button class="btn-primary" onclick="calculateProfit()">計算利潤</button>
+    <button class="btn-clear" onclick="clearProfit()">清除</button>
+    <button class="btn-copy" onclick="copyProfit()">複製</button>
+
+    <div class="result" id="profitResult">利潤金額：-</div>
+  </div>
+
+  <!-- 第二區：目標售價計算 -->
+  <div class="container">
+    <h2>目標售價計算</h2>
+    <label>成本</label>
+    <input type="number" id="targetCost" placeholder="自動帶入可修改">
+
+    <label>利潤</label>
+    <input type="number" id="targetProfit" placeholder="自動帶入可修改">
+
+    <label>匯率</label>
+    <input type="number" id="exchangeRate" placeholder="輸入匯率">
+
+    <label>扣點率 (例如 0.1 表示 10%)</label>
+    <input type="number" step="0.01" id="deductionRate" placeholder="輸入扣點率">
+
+    <button class="btn-primary" onclick="calculateTarget()">計算目標售價</button>
+    <button class="btn-clear" onclick="clearTarget()">清除</button>
+    <button class="btn-copy" onclick="copyTarget()">複製</button>
+
+    <div class="result" id="targetResult">目標售價：-</div>
+  </div>
+
+  <script>
+    function calculateProfit() {
+      let c1 = parseFloat(document.getElementById("cost1").value) || 0;
+      let c2 = parseFloat(document.getElementById("cost2").value) || 0;
+      let c3 = parseFloat(document.getElementById("cost3").value) || 0;
+      let c4 = parseFloat(document.getElementById("cost4").value) || 0;
+      let percent = parseFloat(document.getElementById("profitPercent").value) || 0;
+
+      let totalCost = c1 + c2 + c3 + c4;
+      let profit = totalCost * (percent / 100);
+
+      document.getElementById("profitResult").innerText = "利潤金額：" + profit.toFixed(2);
+
+      // 自動帶入第二區
+      document.getElementById("targetCost").value = totalCost.toFixed(2);
+      document.getElementById("targetProfit").value = profit.toFixed(2);
+    }
+
+    function clearProfit() {
+      document.getElementById("cost1").value = "";
+      document.getElementById("cost2").value = "";
+      document.getElementById("cost3").value = "";
+      document.getElementById("cost4").value = "";
+      document.getElementById("profitPercent").value = "";
+      document.getElementById("profitResult").innerText = "利潤金額：-";
+    }
+
+    function copyProfit() {
+      let text = document.getElementById("profitResult").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已複製: " + text);
+      });
+    }
+
+    function calculateTarget() {
+      let cost = parseFloat(document.getElementById("targetCost").value) || 0;
+      let profit = parseFloat(document.getElementById("targetProfit").value) || 0;
+      let rate = parseFloat(document.getElementById("exchangeRate").value) || 1;
+      let deduction = parseFloat(document.getElementById("deductionRate").value) || 0;
+
+      let targetPrice = (cost + profit) * rate / (1 - deduction);
+      document.getElementById("targetResult").innerText = "目標售價：" + targetPrice.toFixed(2);
+    }
+
+    function clearTarget() {
+      document.getElementById("targetCost").value = "";
+      document.getElementById("targetProfit").value = "";
+      document.getElementById("exchangeRate").value = "";
+      document.getElementById("deductionRate").value = "";
+      document.getElementById("targetResult").innerText = "目標售價：-";
+    }
+
+    function copyTarget() {
+      let text = document.getElementById("targetResult").innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("已複製: " + text);
+      });
+    }
+  </script>
+
+</body>
+</html>
